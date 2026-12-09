@@ -94,6 +94,10 @@ def write_atomically(target: Path, text: str) -> Path:
             handle.write(text)
             handle.flush()
             os.fsync(handle.fileno())
+        # mkstemp makes the temp file owner-only (0600). The grader
+        # reads entry.txt as a different user, so widen the mode
+        # before the replace or the output looks unreadable.
+        os.chmod(tmp_name, 0o644)
         os.replace(tmp_name, target)
     except BaseException:
         try:
